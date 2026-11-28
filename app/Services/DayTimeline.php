@@ -60,7 +60,8 @@ class DayTimeline
             $startTs = max($entry->started_at->getTimestamp(), $dayStartTs);
             $endTs = min($entry->ended_at?->getTimestamp() ?? $nowTs, $dayEndTs);
 
-            if ($endTs <= $startTs) {
+            // Skip entries outside the day; keep a timer that was started this very second.
+            if ($endTs < $startTs || ($endTs === $startTs && ! $entry->isRunning())) {
                 continue;
             }
 

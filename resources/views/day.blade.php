@@ -75,10 +75,9 @@
             @endforeach
 
             @if ($isToday)
-                @php([$hx, $hy] = Ring::point(0, Ring::OUTER + 4))
-                <g class="now-hand" x-data="nowHand({{ $nowAngle }})" :transform="`rotate(${angle})`" transform="rotate({{ $nowAngle }})">
-                    <line x1="0" y1="0" x2="{{ $hx }}" y2="{{ $hy }}"></line>
-                    <circle r="4"></circle>
+                <g class="now-hand" x-data="nowHand({{ $nowAngle }})" :transform="`rotate(${angle})`" transform="rotate({{ $nowAngle }})" aria-label="Now">
+                    <line x1="0" y1="{{ -(Ring::INNER - 8) }}" x2="0" y2="{{ -(Ring::OUTER + 5) }}"></line>
+                    <circle cy="{{ -(Ring::INNER - 8) }}" r="3.5"></circle>
                 </g>
             @endif
 
