@@ -1,0 +1,57 @@
+# HourTrack: Nginx server block for PHP 8.5-FPM.
+# Copy to /etc/nginx/sites-available/hourtrack (or paste into the aaPanel
+# site config), then adjust server_name, root and the fastcgi_pass socket.
+# Use certbot or aaPanel's SSL tab to add HTTPS on top of this.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hourtrack.example.com;
+
+    # Point the web root at /public, never at the project folder.
+    root /var/www/hourtrack/public;
+    index index.php;
+
+    charset utf-8;
+    client_max_body_size 2m;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    # Static assets: cache for a week (CSS/JS URLs carry a ?v= version).
+    location ~* \.(?:css|js|svg|png|ico|webmanifest)$ {
+        expires 7d;
+        access_log off;
+        try_files $uri =404;
+    }
+
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        try_files $uri =404;
+    }
+
+    location ~ ^/index\.php(/|$) {
+        # Debian/Ubuntu: unix:/run/php/php8.5-fpm.sock
+        # aaPanel:       unix:/tmp/php-cgi-85.sock
+        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+        fastcgi_split_path_info ^(.+\.php)(/.*)$;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    # Any other .php file, and dotfiles such as .env, are never served.
+    location ~ \.php$ { return 404; }
+    location ~ /\.(?!well-known).* { deny all; }
+
+    error_page 404 /index.php;
+}

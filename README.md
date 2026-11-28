@@ -2,7 +2,7 @@
 
 A personal, hour-by-hour time tracker. Start a timer or log time by hand, then see your day as a 24-hour ring coloured by what took up each hour, with totals and 7/30-day reports.
 
-- Laravel 12, PHP 8.2+, Blade, plain CSS and [Alpine.js](https://alpinejs.dev) (vendored in `public/js`, no Node or build step)
+- Laravel 12 on PHP 8.5, Blade, plain CSS and [Alpine.js](https://alpinejs.dev) (vendored in `public/js`, no Node or build step)
 - SQLite for local development, MySQL in production
 - Dark, mobile-first, and installable to a phone home screen
 
@@ -19,9 +19,10 @@ Every query is scoped to the logged-in user. Another user's entries and categori
 
 ## Requirements
 
-- PHP 8.2 or newer with `pdo_sqlite` (local) or `pdo_mysql` (production), `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`
+- PHP 8.5 (`composer.json` requires `^8.5`) with `pdo_sqlite` (local) or `pdo_mysql` (production), `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`
 - Composer 2
-- MySQL 5.7+ / MariaDB 10.3+ in production
+- Nginx with PHP 8.5-FPM in production
+- MySQL 8 / MariaDB 10.6+ in production
 
 ## Local setup
 
@@ -56,11 +57,11 @@ Feature tests cover auth and login throttling, the registration lock, timer star
 | `ALLOW_REGISTRATION` | `false` | The first account can always register. Set `true` to let more people sign up. |
 | `DB_CONNECTION` | `sqlite` | Use `mysql` in production with `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. |
 
-## Deploying to shared hosting / aaPanel
+## Deploying with Nginx (aaPanel or plain server)
 
-These steps assume a Linux host with PHP 8.2+, Composer and MySQL, for example an aaPanel site.
+These steps assume a Linux host with Nginx, PHP 8.5-FPM, Composer and MySQL, for example an aaPanel site.
 
-1. **Create the site and database.** In aaPanel add a site for your domain with PHP 8.2 or newer, and create a MySQL database and user.
+1. **Create the site and database.** In aaPanel add a site for your domain with PHP 8.5, and create a MySQL database and user.
 
 2. **Upload the code** to the site folder, for example `/www/wwwroot/hourtrack.example.com`, with `git clone` or by uploading the files. Do not upload `vendor/`, `.env` or `database/database.sqlite`.
 
@@ -114,15 +115,10 @@ These steps assume a Linux host with PHP 8.2+, Composer and MySQL, for example a
 
 7. **Point the document root to `/public`.** In aaPanel open the site's settings, go to *Site directory*, set *Running directory* to `/public`, and save. Turn off *Anti-XSS attack (open_basedir)* if it blocks access to the project folder. On other hosts, set the domain's document root to the `public` folder. Never serve the project root, because that would expose `.env`.
 
-8. **URL rewrite.** On Nginx (aaPanel's default) choose the `laravel5` rewrite rule, or add:
-
-   ```nginx
-   location / {
-       try_files $uri $uri/ /index.php?$query_string;
-   }
-   ```
-
-   Apache uses the included `public/.htaccess`.
+8. **Nginx config.** A complete, tested server block is in [`deploy/nginx.conf.example`](deploy/nginx.conf.example). It sends every request to `public/index.php`, caches static assets, and refuses `.env`, other dotfiles and any other `.php` file.
+   - **aaPanel:** in the site's *URL rewrite* tab pick `laravel5` (or paste the `location /` block from the example). In the site's *Config* tab, make sure PHP 8.5 is selected; aaPanel's FPM socket is `unix:/tmp/php-cgi-85.sock`.
+   - **Plain Nginx:** copy the example to `/etc/nginx/sites-available/hourtrack`, set `server_name`, `root` (ending in `/public`) and `fastcgi_pass` (`unix:/run/php/php8.5-fpm.sock` on Debian/Ubuntu), link it into `sites-enabled`, then run `sudo nginx -t && sudo systemctl reload nginx`.
+   - On a plain server the PHP-FPM user is usually `www-data` rather than `www`, so use that in step 6.
 
 9. **Enable HTTPS** (aaPanel *SSL* tab, Let's Encrypt), then cache config for speed:
 
@@ -148,7 +144,8 @@ If you change `.env` later, run `php artisan config:cache` again.
 ### Troubleshooting
 
 - **500 error right after deploy**: check `storage/logs/laravel.log`, confirm `storage` and `bootstrap/cache` are writable, and that `APP_KEY` is set.
-- **404 on every page except `/`**: the rewrite rule is missing (step 8).
+- **404 on every page except `/`**: the `try_files` rewrite is missing (step 8).
+- **502 Bad Gateway**: `fastcgi_pass` points at the wrong PHP-FPM socket, or PHP 8.5-FPM isn't running.
 - **You see a file listing or `.env`**: the document root is not `/public` (step 7).
 - **"419 Page Expired" on forms**: the session cookie is not being kept; check `APP_URL` matches your domain and HTTPS is on when `SESSION_SECURE_COOKIE=true`.
 
