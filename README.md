@@ -15,6 +15,9 @@ A personal, hour-by-hour time tracker. Start a timer or log time by hand, then s
 - **Day view** (`/?date=YYYY-MM-DD`): a 24-hour ring with one wedge per hour, coloured by the category that took most of that hour, a tap/hover breakdown in minutes, a "now" hand on today, totals with tracked and unlogged time, and the entry list. Entries that cross midnight are clipped to each day.
 - **Daily planner** (`/plan?date=YYYY-MM-DD`): all 24 hours listed, each with as many planned tasks as you like (title and category). Set each task's status by hand: To do, In progress, Done or Skipped. Edit, move to another hour or delete a task. Today's current hour is highlighted, and a "Planned" filter hides empty hours. Planned tasks are separate from tracked time entries.
 - **Calendar** (`/calendar?date=YYYY-MM-DD`): a month grid showing how many tasks each day has and how many are done. Tap a day to see and manage its tasks right below the grid (change status, edit, delete, add), or open its full day planner. The week starts on Monday; set `WEEK_START` (0 = Sunday, 6 = Saturday) to change it.
+- **Repeating tasks** (`/plan/repeating`): pick *Repeat* when adding a task (every day, chosen weekdays, every 2 weeks on chosen weekdays, or monthly), with an optional end date. Each day gets its own copy with its own status, created the first time that day is shown. Removing one day's copy leaves the rest. Editing a series updates upcoming days you haven't marked; *Stop repeating* ends it after today and keeps the history; *Delete series* removes every day.
+- **Weekly review** (`/review?week=YYYY-MM-DD`): one week (any date in it) with planned tasks done vs skipped, a per-day chart, each repeating task's score, skipped and unmarked tasks, tracked hours by category with the top 3, and a comparison with the week before. Uses `WEEK_START`.
+- **Offline**: a service worker (`public/sw.js`) caches the app's CSS/JS/icons and every page you open, so the home-screen app opens offline and shows the last saved copy with an "offline" banner. Pages never opened show `offline.html`, which lists what is saved. Changes can't be saved offline. Saved pages are cleared on log out. Needs HTTPS (or localhost).
 - **Reports**: last 7 or 30 days, hours per category, a stacked bar per day, the daily average and percentage shares.
 
 Every query is scoped to the logged-in user. Another user's entries and categories return 404.
@@ -144,6 +147,8 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 
 If you change `.env` later, run `php artisan config:cache` again.
 
+After changing `public/sw.js` or `public/offline.html`, bump `VERSION` at the top of `sw.js` so phones drop the old caches. Add the `location = /sw.js` block from `deploy/nginx.conf.example` so the service worker is never cached for long.
+
 ### Troubleshooting
 
 - **500 error right after deploy**: check `storage/logs/laravel.log`, confirm `storage` and `bootstrap/cache` are writable, and that `APP_KEY` is set.
@@ -157,7 +162,7 @@ If you change `.env` later, run `php artisan config:cache` again.
 - **iPhone (Safari)**: Share, then *Add to Home Screen*.
 - **Android (Chrome)**: menu, then *Add to Home screen* or *Install app*.
 
-It opens full screen with the dark theme. You need to be online, since there is no offline mode.
+It opens full screen with the dark theme. After you've opened it once online, it also opens offline and shows the pages you viewed last; changes need a connection.
 
 ## Licence
 

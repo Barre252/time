@@ -20,6 +20,7 @@
     <script defer src="{{ asset('js/alpine-3.14.9.min.js') }}"></script>
 </head>
 <body>
+    <div class="offline-bar" role="status">You're offline. Showing the copy saved on this device.</div>
     @auth
         <header class="topbar">
             <a href="{{ route('day') }}" class="brand" aria-label="HourTrack home">
@@ -27,8 +28,9 @@
             </a>
             <nav class="nav">
                 <a href="{{ route('day') }}" @class(['active' => request()->routeIs('day')])>Day</a>
-                <a href="{{ route('plan') }}" @class(['active' => request()->routeIs('plan')])>Plan</a>
+                <a href="{{ route('plan') }}" @class(['active' => request()->routeIs('plan', 'plan-series.*')])>Plan</a>
                 <a href="{{ route('calendar') }}" @class(['active' => request()->routeIs('calendar')])>Calendar</a>
+                <a href="{{ route('review') }}" @class(['active' => request()->routeIs('review')])>Review</a>
                 <a href="{{ route('reports') }}" @class(['active' => request()->routeIs('reports')])>Reports</a>
                 <a href="{{ route('categories.index') }}" @class(['active' => request()->routeIs('categories.*')])>Categories</a>
                 <form method="POST" action="{{ route('logout') }}">
