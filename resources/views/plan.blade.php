@@ -22,6 +22,7 @@
         <h1>Daily plan</h1>
         <div class="plan-links small">
             <a href="{{ route('calendar', ['date' => $date->format('Y-m-d')]) }}">Calendar</a>
+            <a href="{{ route('plan-series.index') }}">Repeating</a>
             <a href="{{ route('day', ['date' => $date->format('Y-m-d')]) }}">Tracked time</a>
         </div>
     </div>
@@ -74,6 +75,9 @@
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
                             @endforeach
                         </select>
+                        <template x-if="adding">
+                            @include('partials.repeat-fields', ['date' => $date])
+                        </template>
                         <div class="ptask-edit-actions">
                             <button type="button" class="btn small" @click="adding = false">Cancel</button>
                             <button type="submit" class="btn small primary">Add</button>

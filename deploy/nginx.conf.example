@@ -26,6 +26,14 @@ server {
     location = /favicon.ico { access_log off; log_not_found off; }
     location = /robots.txt  { access_log off; log_not_found off; }
 
+    # Service worker: always revalidate so app updates reach phones quickly.
+    location = /sw.js {
+        add_header Cache-Control "no-cache" always;
+        add_header Service-Worker-Allowed "/" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
     # Static assets: cache for a week (CSS/JS URLs carry a ?v= version).
     location ~* \.(?:css|js|svg|png|ico|webmanifest)$ {
         expires 7d;

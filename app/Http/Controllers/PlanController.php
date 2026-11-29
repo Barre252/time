@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TaskStatus;
+use App\Services\Recurrence;
 use App\Support\DateParam;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -17,8 +18,10 @@ class PlanController extends Controller
         $now = CarbonImmutable::now();
         $date = DateParam::parse($request->query('date')) ?? $now->startOfDay();
 
+        Recurrence::materialize($user, $date, $date);
+
         $tasks = $user->planTasks()
-            ->with('category')
+            ->with('category', 'series')
             ->where('date', $date->format('Y-m-d'))
             ->orderBy('hour')
             ->orderBy('id')

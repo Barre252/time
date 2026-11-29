@@ -2,12 +2,13 @@
 @php($color = $task->category->color ?? null)
 <li class="ptask s-{{ $task->status->value }}" id="task-{{ $task->id }}" x-data="{ edit: false }">
     <div class="ptask-row" x-show="!edit">
-        <div class="ptask-title">{{ $task->title }}</div>
+        <div class="ptask-title">{{ $task->title }}@if ($task->series_id && $task->series)
+            <a href="{{ route('plan-series.index') }}#series-{{ $task->series_id }}" class="repeat-tag small" title="Repeats. Tap to edit or stop the series.">↻ {{ $task->series->describe() }}</a>@endif</div>
         <form method="POST" action="{{ route('plan-tasks.status', $task->id) }}" class="ptask-status" x-data>
             @csrf
             @method('PATCH')
             <input type="hidden" name="return" value="{{ $return }}">
-            <select name="status" class="status-select s-{{ $task->status->value }}" aria-label="Status of {{ $task->title }}" @change="$el.form.submit()">
+            <select name="status" class="status-select s-{{ $task->status->value }}" aria-label="Status of {{ $task->title }}" @change="$el.form.requestSubmit ? $el.form.requestSubmit() : $el.form.submit()">
                 @foreach (\App\Enums\TaskStatus::cases() as $status)
                     <option value="{{ $status->value }}" @selected($task->status === $status)>{{ $status->label() }}</option>
                 @endforeach
@@ -19,7 +20,7 @@
             @if ($color)<span class="dot tiny" style="background: {{ $color }}"></span> {{ $task->category->name }}@else Uncategorized @endif
         </div>
         <button type="button" class="btn icon ghost plain" @click="edit = true" aria-label="Edit {{ $task->title }}">✎</button>
-        <form method="POST" action="{{ route('plan-tasks.destroy', $task->id) }}" x-data @submit="if (!confirm('Delete this task?')) $event.preventDefault()">
+        <form method="POST" action="{{ route('plan-tasks.destroy', $task->id) }}" x-data @submit="if (!confirm(@js($task->series_id ? 'Remove this task from this day only? It keeps repeating on other days.' : 'Delete this task?'))) $event.preventDefault()">
             @csrf
             @method('DELETE')
             <input type="hidden" name="return" value="{{ $return }}">

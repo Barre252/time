@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f1115">
+    <meta name="color-scheme" content="dark">
+    <title>Offline · HourTrack</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+        /* Fallbacks in case app.css is not cached yet. */
+        body { background: #0f1115; color: #e7e9ee; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
+        .offline { max-width: 480px; margin: 10vh auto 0; padding: 16px; display: grid; gap: 16px; }
+        .offline-card { background: #171a21; border: 1px solid #2a2f3a; border-radius: 14px; padding: 16px; }
+        .offline h1 { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; margin: 0 0 8px; }
+        .offline p { margin: 0 0 12px; color: #8b93a3; }
+        .saved { list-style: none; margin: 0; padding: 0; }
+        .saved a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #2a2f3a; color: #e7e9ee; text-decoration: none; }
+        .saved li:first-child a { border-top: 0; }
+        .saved span { color: #8b93a3; font-size: .85rem; }
+    </style>
+</head>
+<body>
+<main class="offline">
+    <section class="offline-card">
+        <h1><img src="/icons/icon.svg" alt="" width="28" height="28"> You're offline</h1>
+        <p>This page hasn't been saved on this device yet. Pages you've opened before still work offline, and everything is up to date again once you're back online.</p>
+        <button type="button" class="btn primary" onclick="location.reload()">Try again</button>
+    </section>
+    <section class="offline-card" id="saved-card" hidden>
+        <h2>Saved on this device</h2>
+        <ul class="saved" id="saved"></ul>
+    </section>
+</main>
+<script>
+    // List the pages the service worker saved, newest first.
+    (async () => {
+        if (!('caches' in window)) return;
+        const names = (await caches.keys()).filter((k) => k.startsWith('hourtrack-pages-'));
+        if (!names.length) return;
+        const cache = await caches.open(names[names.length - 1]);
+        const keys = (await cache.keys()).reverse();
+        const titles = { '/': 'Day', '/plan': 'Plan', '/plan/repeating': 'Repeating tasks', '/calendar': 'Calendar', '/review': 'Weekly review', '/reports': 'Reports', '/categories': 'Categories' };
+        const list = document.getElementById('saved');
+        for (const req of keys) {
+            const url = new URL(req.url);
+            const title = titles[url.pathname];
+            if (!title) continue;
+            const q = url.searchParams;
+            const detail = q.get('date') || q.get('week') || (q.get('days') ? q.get('days') + ' days' : 'latest');
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = url.pathname + url.search;
+            a.textContent = title;
+            const span = document.createElement('span');
+            span.textContent = detail;
+            a.appendChild(span);
+            li.appendChild(a);
+            list.appendChild(li);
+        }
+        if (list.children.length) document.getElementById('saved-card').hidden = false;
+    })();
+</script>
+</body>
+</html>

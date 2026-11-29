@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TaskStatus;
+use App\Services\Recurrence;
 use App\Support\DateParam;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ class CalendarController extends Controller
         $weekStart = ((int) config('hourtrack.week_start', 1)) % 7;
         $gridStart = $monthStart->startOfWeek($weekStart);
         $gridEnd = $selected->endOfMonth()->startOfDay()->endOfWeek(($weekStart + 6) % 7)->startOfDay();
+
+        Recurrence::materialize($user, $gridStart, $gridEnd);
 
         // Per-day status counts for every day visible in the grid.
         $rows = $user->planTasks()
@@ -47,7 +50,7 @@ class CalendarController extends Controller
         $weeks = array_chunk($days, 7);
 
         $tasks = $user->planTasks()
-            ->with('category')
+            ->with('category', 'series')
             ->where('date', $selected->format('Y-m-d'))
             ->orderBy('hour')
             ->orderBy('id')

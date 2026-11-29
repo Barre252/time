@@ -94,6 +94,7 @@
                 </select>
             </label>
             <label>Category @include('partials.category-select')</label>
+            <div class="wide">@include('partials.repeat-fields', ['date' => $selected])</div>
             <button type="submit" class="btn primary wide">Add task</button>
         </form>
     </details>
