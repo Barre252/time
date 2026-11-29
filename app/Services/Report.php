@@ -27,8 +27,16 @@ class Report
     public static function forUser(User $user, int $days, CarbonInterface $now): self
     {
         $now = CarbonImmutable::instance($now);
-        $from = $now->startOfDay()->subDays($days - 1);
-        $to = $now->startOfDay()->addDay();
+
+        return self::forRange($user, $now->startOfDay()->subDays($days - 1), $days, $now);
+    }
+
+    /** $days calendar days starting at $from. A running timer counts up to $now; later days are empty. */
+    public static function forRange(User $user, CarbonInterface $from, int $days, CarbonInterface $now): self
+    {
+        $now = CarbonImmutable::instance($now);
+        $from = CarbonImmutable::instance($from)->startOfDay();
+        $to = $from->addDays($days);
         $report = new self($days, $from, $to);
 
         // One query for the whole range; each day clips its own slice.
