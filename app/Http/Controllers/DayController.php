@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\DayTimeline;
 use App\Services\Recurrence;
+use App\Services\TodayPlan;
 use App\Support\DateParam;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -38,8 +39,7 @@ class DayController extends Controller
             'timeline' => $timeline,
             'running' => $running,
             'categories' => $user->categories()->get(),
-            'tasks' => $tasks,
-            'counts' => PlanController::counts($tasks),
+            'plan' => new TodayPlan($tasks, $timeline, $date, $now),
         ]);
     }
 }
