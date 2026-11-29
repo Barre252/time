@@ -7,8 +7,10 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DayController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\PlanController;
+use App\Http\Controllers\PlanSeriesController;
 use App\Http\Controllers\PlanTaskController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TimerController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +38,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/plan/tasks/{task}', [PlanTaskController::class, 'update'])->whereNumber('task')->name('plan-tasks.update');
     Route::patch('/plan/tasks/{task}/status', [PlanTaskController::class, 'status'])->whereNumber('task')->name('plan-tasks.status');
     Route::delete('/plan/tasks/{task}', [PlanTaskController::class, 'destroy'])->whereNumber('task')->name('plan-tasks.destroy');
+
+    Route::get('/plan/repeating', [PlanSeriesController::class, 'index'])->name('plan-series.index');
+    Route::post('/plan/repeating', [PlanSeriesController::class, 'store'])->name('plan-series.store');
+    Route::put('/plan/repeating/{series}', [PlanSeriesController::class, 'update'])->whereNumber('series')->name('plan-series.update');
+    Route::post('/plan/repeating/{series}/stop', [PlanSeriesController::class, 'stop'])->whereNumber('series')->name('plan-series.stop');
+    Route::delete('/plan/repeating/{series}', [PlanSeriesController::class, 'destroy'])->whereNumber('series')->name('plan-series.destroy');
+
+    Route::get('/review', [ReviewController::class, 'show'])->name('review');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports');
 

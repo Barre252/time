@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TaskStatus;
 use App\Models\PlanTask;
+use App\Support\DateParam;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,16 @@ class PlanTaskController extends Controller
     {
         $data = $request->validate($this->rules($request) + [
             'date' => ['required', 'date_format:Y-m-d'],
-        ]);
+        ] + PlanSeriesController::repeatRules(false, 'date'));
+
+        if (($data['repeat'] ?? 'none') !== 'none') {
+            $series = PlanSeriesController::createSeries($request, $data, DateParam::parse($data['date']));
+            $task = $series->tasks()->where('date', $data['date'])->first()
+                // The start day itself may not match (e.g. "every Monday" added on a Sunday).
+                ?? new PlanTask(['date' => $data['date'], 'hour' => $series->hour]);
+
+            return $this->back($request, $task, 'Repeating task added ('.$series->describe().').');
+        }
 
         $task = $request->user()->planTasks()->create([
             'date' => $data['date'],
@@ -57,7 +67,15 @@ class PlanTaskController extends Controller
     public function destroy(Request $request, int $task): RedirectResponse
     {
         $model = $this->find($request, $task);
-        $model->delete();
+
+        if ($model->series_id) {
+            // Soft-delete so this day's occurrence is not created again.
+            $model->delete();
+
+            return $this->back($request, $model, 'Removed from this day. The task still repeats on other days.');
+        }
+
+        $model->forceDelete();
 
         return $this->back($request, $model, 'Task deleted.');
     }
