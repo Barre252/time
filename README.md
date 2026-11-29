@@ -13,6 +13,8 @@ A personal, hour-by-hour time tracker. Start a timer or log time by hand, then s
 - **Timer**: start with a task and category (this stops any running timer first), stop, and a live elapsed counter.
 - **Manual entries**: date, start, end, task and category. The end must be after the start.
 - **Day view** (`/?date=YYYY-MM-DD`): a 24-hour ring with one wedge per hour, coloured by the category that took most of that hour, a tap/hover breakdown in minutes, a "now" hand on today, totals with tracked and unlogged time, and the entry list. Entries that cross midnight are clipped to each day.
+- **Daily planner** (`/plan?date=YYYY-MM-DD`): all 24 hours listed, each with as many planned tasks as you like (title and category). Set each task's status by hand: To do, In progress, Done or Skipped. Edit, move to another hour or delete a task. Today's current hour is highlighted, and a "Planned" filter hides empty hours. Planned tasks are separate from tracked time entries.
+- **Calendar** (`/calendar?date=YYYY-MM-DD`): a month grid showing how many tasks each day has and how many are done. Tap a day to see and manage its tasks right below the grid (change status, edit, delete, add), or open its full day planner. The week starts on Monday; set `WEEK_START` (0 = Sunday, 6 = Saturday) to change it.
 - **Reports**: last 7 or 30 days, hours per category, a stacked bar per day, the daily average and percentage shares.
 
 Every query is scoped to the logged-in user. Another user's entries and categories return 404.
@@ -55,6 +57,7 @@ Feature tests cover auth and login throttling, the registration lock, timer star
 | --- | --- | --- |
 | `APP_TIMEZONE` | `Africa/Mogadishu` | All times are stored and shown in this timezone. Set it once, before you start logging. |
 | `ALLOW_REGISTRATION` | `false` | The first account can always register. Set `true` to let more people sign up. |
+| `WEEK_START` | `1` | First day of the calendar week: `0` Sunday, `1` Monday, `6` Saturday. |
 | `DB_CONNECTION` | `sqlite` | Use `mysql` in production with `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. |
 
 ## Deploying with Nginx (aaPanel or plain server)

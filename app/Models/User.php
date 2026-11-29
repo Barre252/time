@@ -59,6 +59,11 @@ class User extends Authenticatable
         return $this->hasMany(Entry::class);
     }
 
+    public function planTasks(): HasMany
+    {
+        return $this->hasMany(PlanTask::class);
+    }
+
     public function runningEntry(): HasOne
     {
         return $this->hasOne(Entry::class)->whereNull('ended_at')->latestOfMany('started_at');

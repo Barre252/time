@@ -1,0 +1,51 @@
+{{-- One planned task: status picker, title, edit and delete. Needs $task, $categories, $return ('plan' or 'calendar'). --}}
+@php($color = $task->category->color ?? null)
+<li class="ptask s-{{ $task->status->value }}" id="task-{{ $task->id }}" x-data="{ edit: false }">
+    <div class="ptask-row" x-show="!edit">
+        <div class="ptask-title">{{ $task->title }}</div>
+        <form method="POST" action="{{ route('plan-tasks.status', $task->id) }}" class="ptask-status" x-data>
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="return" value="{{ $return }}">
+            <select name="status" class="status-select s-{{ $task->status->value }}" aria-label="Status of {{ $task->title }}" @change="$el.form.submit()">
+                @foreach (\App\Enums\TaskStatus::cases() as $status)
+                    <option value="{{ $status->value }}" @selected($task->status === $status)>{{ $status->label() }}</option>
+                @endforeach
+            </select>
+            <noscript><button type="submit" class="btn small">Set</button></noscript>
+        </form>
+        <div class="ptask-meta muted small">
+            @if ($return === 'calendar'){{ sprintf('%02d:00', $task->hour) }} · @endif
+            @if ($color)<span class="dot tiny" style="background: {{ $color }}"></span> {{ $task->category->name }}@else Uncategorized @endif
+        </div>
+        <button type="button" class="btn icon ghost plain" @click="edit = true" aria-label="Edit {{ $task->title }}">✎</button>
+        <form method="POST" action="{{ route('plan-tasks.destroy', $task->id) }}" x-data @submit="if (!confirm('Delete this task?')) $event.preventDefault()">
+            @csrf
+            @method('DELETE')
+            <input type="hidden" name="return" value="{{ $return }}">
+            <button type="submit" class="btn icon ghost" aria-label="Delete {{ $task->title }}">✕</button>
+        </form>
+    </div>
+
+    <form method="POST" action="{{ route('plan-tasks.update', $task->id) }}" class="ptask-edit" x-show="edit" x-cloak @keydown.escape="edit = false">
+        @csrf
+        @method('PUT')
+        <input type="hidden" name="return" value="{{ $return }}">
+        <input type="text" name="title" value="{{ $task->title }}" maxlength="120" required aria-label="Task title">
+        <select name="hour" aria-label="Hour">
+            @for ($h = 0; $h < 24; $h++)
+                <option value="{{ $h }}" @selected($task->hour === $h)>{{ sprintf('%02d:00', $h) }}</option>
+            @endfor
+        </select>
+        <select name="category_id" aria-label="Category">
+            <option value="">Uncategorized</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected($task->category_id === $category->id)>{{ $category->name }}</option>
+            @endforeach
+        </select>
+        <div class="ptask-edit-actions">
+            <button type="button" class="btn small" @click="edit = false">Cancel</button>
+            <button type="submit" class="btn small primary">Save</button>
+        </div>
+    </form>
+</li>

@@ -19,4 +19,9 @@ return [
         ['name' => 'Rest/Leisure', 'color' => '#8e6cd8'],
         ['name' => 'Commute/Errands', 'color' => '#8a9199'],
     ],
+
+    /*
+    | First day of the week in the calendar: 0 = Sunday, 1 = Monday, 6 = Saturday.
+    */
+    'week_start' => (int) env('WEEK_START', 1),
 ];
