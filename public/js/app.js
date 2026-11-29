@@ -57,4 +57,28 @@ document.addEventListener('alpine:init', () => {
             clearInterval(this.timer);
         },
     }));
+
+    // Daily planner: "Planned only" filter (remembered per browser) and,
+    // on today's plan, scroll to the current hour unless a #hNN link
+    // already points somewhere.
+    Alpine.data('planner', (currentHour) => ({
+        onlyPlanned: false,
+        init() {
+            try {
+                this.onlyPlanned = localStorage.getItem('ht.plan.onlyPlanned') === '1';
+            } catch (e) {}
+            if (currentHour !== null && !location.hash) {
+                this.$nextTick(() => {
+                    const el = document.getElementById('h' + pad(currentHour));
+                    if (el && el.offsetParent !== null) el.scrollIntoView({ block: 'start' });
+                });
+            }
+        },
+        setOnlyPlanned(value) {
+            this.onlyPlanned = value;
+            try {
+                localStorage.setItem('ht.plan.onlyPlanned', value ? '1' : '0');
+            } catch (e) {}
+        },
+    }));
 });

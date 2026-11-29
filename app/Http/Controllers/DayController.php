@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DayTimeline;
+use App\Support\DateParam;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +14,7 @@ class DayController extends Controller
     {
         $user = $request->user();
         $now = CarbonImmutable::now();
-        $date = $this->parseDate($request->query('date')) ?? $now->startOfDay();
+        $date = DateParam::parse($request->query('date')) ?? $now->startOfDay();
 
         $timeline = DayTimeline::forUser($user, $date, $now);
         $running = $user->entries()->running()->with('category')->latest('started_at')->first();
@@ -28,17 +29,5 @@ class DayController extends Controller
             'running' => $running,
             'categories' => $user->categories()->get(),
         ]);
-    }
-
-    private function parseDate(mixed $value): ?CarbonImmutable
-    {
-        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
-            return null;
-        }
-
-        $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
-
-        // Reject rollovers such as 2026-02-31.
-        return $date && $date->format('Y-m-d') === $value ? $date : null;
     }
 }

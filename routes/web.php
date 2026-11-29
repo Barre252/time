@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DayController;
 use App\Http\Controllers\EntryController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\PlanTaskController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TimerController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +29,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/entries', [EntryController::class, 'store'])->name('entries.store');
     Route::delete('/entries/{entry}', [EntryController::class, 'destroy'])->whereNumber('entry')->name('entries.destroy');
+
+    Route::get('/plan', [PlanController::class, 'show'])->name('plan');
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
+    Route::post('/plan/tasks', [PlanTaskController::class, 'store'])->name('plan-tasks.store');
+    Route::put('/plan/tasks/{task}', [PlanTaskController::class, 'update'])->whereNumber('task')->name('plan-tasks.update');
+    Route::patch('/plan/tasks/{task}/status', [PlanTaskController::class, 'status'])->whereNumber('task')->name('plan-tasks.status');
+    Route::delete('/plan/tasks/{task}', [PlanTaskController::class, 'destroy'])->whereNumber('task')->name('plan-tasks.destroy');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports');
 

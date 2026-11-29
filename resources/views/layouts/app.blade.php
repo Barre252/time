@@ -27,6 +27,8 @@
             </a>
             <nav class="nav">
                 <a href="{{ route('day') }}" @class(['active' => request()->routeIs('day')])>Day</a>
+                <a href="{{ route('plan') }}" @class(['active' => request()->routeIs('plan')])>Plan</a>
+                <a href="{{ route('calendar') }}" @class(['active' => request()->routeIs('calendar')])>Calendar</a>
                 <a href="{{ route('reports') }}" @class(['active' => request()->routeIs('reports')])>Reports</a>
                 <a href="{{ route('categories.index') }}" @class(['active' => request()->routeIs('categories.*')])>Categories</a>
                 <form method="POST" action="{{ route('logout') }}">
