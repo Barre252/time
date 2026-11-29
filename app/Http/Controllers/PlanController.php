@@ -34,9 +34,27 @@ class PlanController extends Controller
             'prev' => $date->subDay()->format('Y-m-d'),
             'next' => $date->addDay()->format('Y-m-d'),
             'byHour' => $tasks->groupBy('hour'),
+            'continuing' => self::continuing($tasks),
             'counts' => self::counts($tasks),
             'categories' => $user->categories()->get(),
         ]);
+    }
+
+    /**
+     * Tasks with a finish time, listed under each later hour they still cover.
+     *
+     * @return array<int, list<\App\Models\PlanTask>> hour => tasks
+     */
+    public static function continuing(iterable $tasks): array
+    {
+        $byHour = [];
+        foreach ($tasks as $task) {
+            for ($h = $task->hour + 1; $h <= $task->lastHour(); $h++) {
+                $byHour[$h][] = $task;
+            }
+        }
+
+        return $byHour;
     }
 
     /** @return array<string, int> status value => count, plus 'total' */

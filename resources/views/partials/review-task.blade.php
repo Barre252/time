@@ -4,6 +4,6 @@
     <a href="{{ route('plan', ['date' => $date->format('Y-m-d')]) }}#h{{ sprintf('%02d', $task->hour) }}">
         <span class="sdot"></span>
         <span class="review-task-title">{{ $task->title }}@if ($task->series_id) <span class="muted">↻</span>@endif</span>
-        <span class="muted small">{{ $date->format('D') }} {{ sprintf('%02d:00', $task->hour) }}</span>
+        <span class="muted small">{{ $date->format('D') }} {{ $task->timeLabel() }}</span>
     </a>
 </li>

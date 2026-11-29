@@ -16,7 +16,7 @@ class PlanTaskController extends Controller
     {
         $data = $request->validate($this->rules($request) + [
             'date' => ['required', 'date_format:Y-m-d'],
-        ] + PlanSeriesController::repeatRules(false, 'date'));
+        ] + PlanSeriesController::repeatRules(false, 'date'), PlanSeriesController::MESSAGES);
 
         if (($data['repeat'] ?? 'none') !== 'none') {
             $series = PlanSeriesController::createSeries($request, $data, DateParam::parse($data['date']));
@@ -30,6 +30,7 @@ class PlanTaskController extends Controller
         $task = $request->user()->planTasks()->create([
             'date' => $data['date'],
             'hour' => (int) $data['hour'],
+            'end_hour' => isset($data['end_hour']) ? (int) $data['end_hour'] : null,
             'title' => $data['title'],
             'category_id' => $data['category_id'] ?? null,
             'status' => TaskStatus::Todo,
@@ -41,10 +42,11 @@ class PlanTaskController extends Controller
     public function update(Request $request, int $task): RedirectResponse
     {
         $model = $this->find($request, $task);
-        $data = $request->validate($this->rules($request));
+        $data = $request->validate($this->rules($request), PlanSeriesController::MESSAGES);
 
         $model->update([
             'hour' => (int) $data['hour'],
+            'end_hour' => isset($data['end_hour']) ? (int) $data['end_hour'] : null,
             'title' => $data['title'],
             'category_id' => $data['category_id'] ?? null,
         ]);
@@ -91,6 +93,7 @@ class PlanTaskController extends Controller
         return [
             'title' => ['required', 'string', 'max:120'],
             'hour' => ['required', 'integer', 'between:0,23'],
+            'end_hour' => ['nullable', 'integer', 'between:1,24', 'gt:hour'],
             'category_id' => [
                 'nullable',
                 'integer',

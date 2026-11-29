@@ -14,17 +14,18 @@
 
     <details class="cal-add" @if ($errors->any() && old('starts_on')) open @endif>
         <summary><h2>Add a repeating task</h2></summary>
-        <form method="POST" action="{{ route('plan-series.store') }}" class="manual-form">
+        @php($defaultHour = (int) old('hour', 9))
+        <form method="POST" action="{{ route('plan-series.store') }}" class="manual-form" x-data="{ start: {{ $defaultHour }} }">
             @csrf
             <label class="wide">Task <input type="text" name="title" maxlength="120" required value="{{ old('title') }}" placeholder="e.g. Fajr, Gym, Math class"></label>
-            <label>Hour
-                <select name="hour">
-                    @php($defaultHour = (int) old('hour', 9))
+            <label>Start
+                <select name="hour" x-model.number="start">
                     @for ($h = 0; $h < 24; $h++)
                         <option value="{{ $h }}" @selected($defaultHour === $h)>{{ sprintf('%02d:00', $h) }}</option>
                     @endfor
                 </select>
             </label>
+            @include('partials.end-hour-select', ['selected' => old('end_hour') !== null && ! old('series_id') ? (int) old('end_hour') : null, 'startModel' => 'start'])
             <label>Category @include('partials.category-select')</label>
             <label>Starts <input type="date" name="starts_on" required value="{{ old('starts_on', $today->format('Y-m-d')) }}"></label>
             <div class="wide">@include('partials.repeat-fields', ['date' => $today, 'allowNone' => false, 'useOld' => ! old('series_id')])</div>

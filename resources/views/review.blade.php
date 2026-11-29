@@ -90,7 +90,7 @@
                 <li>
                     <div class="habit-name">
                         <span>{{ $row['series']->title }}</span>
-                        <span class="muted small">{{ sprintf('%02d:00', $row['series']->hour) }} · {{ $row['series']->describe() }}</span>
+                        <span class="muted small">{{ $row['series']->timeLabel() }} · {{ $row['series']->describe() }}</span>
                     </div>
                     <span class="bar-track"><span class="bar-fill" style="width: {{ $pct }}%; background: var(--s-done)"></span></span>
                     <span class="bar-val">{{ $row['done'] }}/{{ $row['total'] }}@if ($row['skipped']) <span class="muted small">· {{ $row['skipped'] }} skipped</span>@endif</span>

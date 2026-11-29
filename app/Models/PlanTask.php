@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasHourRange;
 use App\Enums\TaskStatus;
 use Database\Factories\PlanTaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +13,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PlanTask extends Model
 {
     /** @use HasFactory<PlanTaskFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasHourRange, SoftDeletes;
 
-    protected $fillable = ['category_id', 'series_id', 'date', 'hour', 'title', 'status'];
+    protected $fillable = ['category_id', 'series_id', 'date', 'hour', 'end_hour', 'title', 'status'];
 
     protected $attributes = ['status' => 'todo'];
 
@@ -28,6 +29,7 @@ class PlanTask extends Model
     {
         return [
             'hour' => 'integer',
+            'end_hour' => 'integer',
             'status' => TaskStatus::class,
         ];
     }
