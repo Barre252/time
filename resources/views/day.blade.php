@@ -25,7 +25,8 @@
 @include('partials.day-plan')
 
 {{-- Timer --}}
-<section class="card timer" aria-label="Timer">
+<section class="card timer compact" aria-label="Timer">
+    <h2>Timer</h2>
     @if ($running)
         <div class="running" x-data="elapsed({{ max(0, $now->getTimestamp() - $running->started_at->getTimestamp()) }})">
             <div class="running-info">
@@ -50,6 +51,14 @@
         <button type="submit" class="btn primary">{{ $running ? 'Switch' : 'Start' }}</button>
     </form>
 </section>
+
+{{-- Tracked time: ring, totals and entries, folded away so the plan stays in front --}}
+<details class="tracked-more" @if ($errors->hasAny(['date', 'start', 'end'])) open @endif>
+<summary class="card tracked-summary">
+    <h2>Tracked time</h2>
+    <span class="muted small">{{ Duration::format($timeline->trackedSeconds) }} tracked · ring, totals, entries</span>
+</summary>
+<div class="tracked-body">
 
 {{-- 24-hour ring --}}
 <section class="card ring-card" x-data="ring(@js($hours))" @keydown.escape="selected = null">
@@ -177,4 +186,6 @@
         <p class="muted">No entries for this day.</p>
     @endforelse
 </section>
+</div>
+</details>
 @endsection
