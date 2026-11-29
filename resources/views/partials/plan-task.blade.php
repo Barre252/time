@@ -1,8 +1,9 @@
 {{-- One planned task: status picker, title, edit and delete. Needs $task, $categories, $return ('plan' or 'calendar'). --}}
 @php($color = $task->category->color ?? null)
-<li class="ptask s-{{ $task->status->value }}" id="task-{{ $task->id }}" x-data="{ edit: false }">
+<li class="ptask s-{{ $task->status->value }}" id="task-{{ $task->id }}" x-data="{ edit: false, start: {{ $task->hour }} }">
     <div class="ptask-row" x-show="!edit">
-        <div class="ptask-title">{{ $task->title }}@if ($task->series_id && $task->series)
+        <div class="ptask-title">{{ $task->title }}@if ($task->end_hour !== null && $return !== 'calendar') <span class="task-time small">{{ $task->timeLabel() }}</span>@endif
+            @if ($task->series_id && $task->series)
             <a href="{{ route('plan-series.index') }}#series-{{ $task->series_id }}" class="repeat-tag small" title="Repeats. Tap to edit or stop the series.">↻ {{ $task->series->describe() }}</a>@endif</div>
         <form method="POST" action="{{ route('plan-tasks.status', $task->id) }}" class="ptask-status" x-data>
             @csrf
@@ -16,7 +17,7 @@
             <noscript><button type="submit" class="btn small">Set</button></noscript>
         </form>
         <div class="ptask-meta muted small">
-            @if ($return === 'calendar'){{ sprintf('%02d:00', $task->hour) }} · @endif
+            @if ($return === 'calendar'){{ $task->timeLabel() }} · @endif
             @if ($color)<span class="dot tiny" style="background: {{ $color }}"></span> {{ $task->category->name }}@else Uncategorized @endif
         </div>
         <button type="button" class="btn icon ghost plain" @click="edit = true" aria-label="Edit {{ $task->title }}">✎</button>
@@ -33,11 +34,12 @@
         @method('PUT')
         <input type="hidden" name="return" value="{{ $return }}">
         <input type="text" name="title" value="{{ $task->title }}" maxlength="120" required aria-label="Task title">
-        <select name="hour" aria-label="Hour">
+        <select name="hour" aria-label="Start hour" x-model.number="start">
             @for ($h = 0; $h < 24; $h++)
                 <option value="{{ $h }}" @selected($task->hour === $h)>{{ sprintf('%02d:00', $h) }}</option>
             @endfor
         </select>
+        @include('partials.end-hour-select', ['selected' => $task->end_hour, 'startModel' => 'start', 'label' => false])
         <select name="category_id" aria-label="Category">
             <option value="">Uncategorized</option>
             @foreach ($categories as $category)

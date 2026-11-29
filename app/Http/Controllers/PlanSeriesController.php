@@ -15,6 +15,12 @@ use Illuminate\View\View;
 /** Repeating tasks: list, create, edit, stop and delete series. Scoped to the signed-in user. */
 class PlanSeriesController extends Controller
 {
+    /** Validation messages shared with the task forms. */
+    public const MESSAGES = [
+        'end_hour.gt' => 'The finish time must be after the start time.',
+        'end_hour.between' => 'The finish time must be between 01:00 and 24:00.',
+    ];
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -47,7 +53,7 @@ class PlanSeriesController extends Controller
     {
         $data = $request->validate($this->rules($request) + self::repeatRules(true, 'starts_on') + [
             'starts_on' => ['required', 'date_format:Y-m-d'],
-        ]);
+        ], self::MESSAGES);
 
         $series = self::createSeries($request, $data, DateParam::parse($data['starts_on']));
 
@@ -57,11 +63,12 @@ class PlanSeriesController extends Controller
     public function update(Request $request, int $series): RedirectResponse
     {
         $model = $this->find($request, $series);
-        $data = $request->validate($this->rules($request) + self::repeatRules(true, $model->startDate()->format('Y-m-d')));
+        $data = $request->validate($this->rules($request) + self::repeatRules(true, $model->startDate()->format('Y-m-d')), self::MESSAGES);
 
         $model->fill([
             'title' => $data['title'],
             'hour' => (int) $data['hour'],
+            'end_hour' => isset($data['end_hour']) ? (int) $data['end_hour'] : null,
             'category_id' => $data['category_id'] ?? null,
             'ends_on' => $data['ends_on'] ?? null,
         ] + Recurrence::attributes($data['repeat'], $data['weekdays'] ?? [], $model->startDate()))->save();
@@ -106,6 +113,7 @@ class PlanSeriesController extends Controller
         $series = $user->planSeries()->create([
             'title' => $data['title'],
             'hour' => (int) $data['hour'],
+            'end_hour' => isset($data['end_hour']) ? (int) $data['end_hour'] : null,
             'category_id' => $data['category_id'] ?? null,
             'starts_on' => $start->format('Y-m-d'),
             'ends_on' => $data['ends_on'] ?? null,
@@ -144,6 +152,7 @@ class PlanSeriesController extends Controller
         return [
             'title' => ['required', 'string', 'max:120'],
             'hour' => ['required', 'integer', 'between:0,23'],
+            'end_hour' => ['nullable', 'integer', 'between:1,24', 'gt:hour'],
             'category_id' => [
                 'nullable',
                 'integer',

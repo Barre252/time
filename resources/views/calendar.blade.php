@@ -80,19 +80,20 @@
 
     <details class="cal-add" @if ($errors->hasAny(['title', 'hour'])) open @endif>
         <summary><h2>Add a task</h2></summary>
-        <form method="POST" action="{{ route('plan-tasks.store') }}" class="manual-form">
+        @php($defaultHour = (int) old('hour', $selected->isSameDay($now) ? min(23, (int) $now->format('G') + 1) : 9))
+        <form method="POST" action="{{ route('plan-tasks.store') }}" class="manual-form" x-data="{ start: {{ $defaultHour }} }">
             @csrf
             <input type="hidden" name="return" value="calendar">
             <input type="hidden" name="date" value="{{ $selectedKey }}">
             <label class="wide">Task <input type="text" name="title" maxlength="120" required value="{{ old('title') }}"></label>
-            <label>Hour
-                <select name="hour">
-                    @php($defaultHour = (int) old('hour', $selected->isSameDay($now) ? min(23, (int) $now->format('G') + 1) : 9))
+            <label>Start
+                <select name="hour" x-model.number="start">
                     @for ($h = 0; $h < 24; $h++)
                         <option value="{{ $h }}" @selected($defaultHour === $h)>{{ sprintf('%02d:00', $h) }}</option>
                     @endfor
                 </select>
             </label>
+            @include('partials.end-hour-select', ['selected' => old('end_hour') !== null ? (int) old('end_hour') : null, 'startModel' => 'start'])
             <label>Category @include('partials.category-select')</label>
             <div class="wide">@include('partials.repeat-fields', ['date' => $selected])</div>
             <button type="submit" class="btn primary wide">Add task</button>

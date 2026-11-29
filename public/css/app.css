@@ -392,7 +392,7 @@ select.status-select option { color: var(--text); background: var(--surface-2); 
     .ptask-add { grid-template-columns: 1fr 12rem auto; align-items: center; }
     .ptask-add select { grid-column: auto; }
     .ptask-add .ptask-edit-actions { grid-column: auto; }
-    .ptask-edit { grid-template-columns: 1fr 7rem 12rem; }
+    .ptask-edit { grid-template-columns: 1fr 7rem 9rem 12rem; }
     .ptask-edit input[type=text] { grid-column: auto; }
     .cal-day { min-height: 76px; }
 }
@@ -467,3 +467,19 @@ html.is-offline form button[type=submit], html.is-offline .add-slot { opacity: .
     .series-row { grid-template-columns: 4.5rem minmax(0, 1fr) auto; }
     .week-days a { grid-template-rows: auto 120px auto; }
 }
+
+/* Tasks with a finish time */
+.ptask-cont a {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 10px;
+    border: 1px dashed var(--border); border-left: 3px solid var(--s);
+    color: var(--muted);
+}
+.ptask-cont a:hover { text-decoration: none; color: var(--text); }
+.ptask-cont-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptask-cont.s-done .ptask-cont-title, .ptask-cont.s-skipped .ptask-cont-title { text-decoration: line-through; }
+.series-end { display: block; font-size: .8rem; }
+.ptask-add select[name=end_hour] { grid-column: 1 / -1; }
+.task-time { color: var(--muted); margin-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; display: inline-block; }
+.ptask-edit select[name=category_id] { grid-column: 1 / -1; }
+@media (min-width: 600px) { .ptask-edit select[name=category_id] { grid-column: auto; } }

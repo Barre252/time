@@ -44,15 +44,28 @@
     <ol class="hours">
         @for ($h = 0; $h < 24; $h++)
             @php($tasks = $byHour->get($h, collect()))
+            @php($cont = $continuing[$h] ?? [])
             <li id="h{{ sprintf('%02d', $h) }}"
-                @class(['hour', 'now' => $h === $currentHour, 'past' => $currentHour !== null && $h < $currentHour, 'empty' => $tasks->isEmpty()])
+                @class(['hour', 'now' => $h === $currentHour, 'past' => $currentHour !== null && $h < $currentHour, 'empty' => $tasks->isEmpty() && ! $cont])
                 x-data="{ adding: false }"
-                @if ($tasks->isEmpty()) x-show="!onlyPlanned" @endif>
+                @if ($tasks->isEmpty() && ! $cont) x-show="!onlyPlanned" @endif>
                 <div class="hour-label">
                     <span>{{ sprintf('%02d:00', $h) }}</span>
                     @if ($h === $currentHour)<span class="now-badge">now</span>@endif
                 </div>
                 <div class="hour-body">
+                    @if ($cont)
+                        <ul class="ptasks">
+                            @foreach ($cont as $task)
+                                <li class="ptask-cont s-{{ $task->status->value }}">
+                                    <a href="#task-{{ $task->id }}" aria-label="{{ $task->title }} continues, {{ $task->timeLabel() }}">
+                                        <span class="ptask-cont-title">↳ {{ $task->title }}</span>
+                                        <span class="muted small">{{ $task->timeLabel() }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                     @if ($tasks->isNotEmpty())
                         <ul class="ptasks">
                             @foreach ($tasks as $task)
@@ -75,6 +88,7 @@
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
                             @endforeach
                         </select>
+                        @include('partials.end-hour-select', ['after' => $h, 'label' => false])
                         <template x-if="adding">
                             @include('partials.repeat-fields', ['date' => $date])
                         </template>

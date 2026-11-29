@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasHourRange;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\PlanSeriesFactory;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PlanSeries extends Model
 {
     /** @use HasFactory<PlanSeriesFactory> */
-    use HasFactory;
+    use HasFactory, HasHourRange;
 
     public const WEEKLY = 'weekly';
 
@@ -29,7 +30,7 @@ class PlanSeries extends Model
 
     protected $table = 'plan_series';
 
-    protected $fillable = ['category_id', 'title', 'hour', 'frequency', 'weekdays', 'interval_weeks', 'starts_on', 'ends_on'];
+    protected $fillable = ['category_id', 'title', 'hour', 'end_hour', 'frequency', 'weekdays', 'interval_weeks', 'starts_on', 'ends_on'];
 
     protected $attributes = ['frequency' => self::WEEKLY, 'weekdays' => self::EVERY_DAY, 'interval_weeks' => 1];
 
@@ -39,6 +40,7 @@ class PlanSeries extends Model
     {
         return [
             'hour' => 'integer',
+            'end_hour' => 'integer',
             'weekdays' => 'integer',
             'interval_weeks' => 'integer',
         ];

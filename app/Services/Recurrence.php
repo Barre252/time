@@ -62,6 +62,7 @@ class Recurrence
                         'category_id' => $s->category_id,
                         'date' => $day->format('Y-m-d'),
                         'hour' => $s->hour,
+                        'end_hour' => $s->end_hour,
                         'title' => $s->title,
                         'status' => TaskStatus::Todo->value,
                         'created_at' => $now,

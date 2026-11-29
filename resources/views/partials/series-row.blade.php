@@ -7,7 +7,7 @@
 @endphp
 <div class="series" id="series-{{ $series->id }}" x-data="{ edit: @js($editing) }">
     <div class="series-row" x-show="!edit" @if ($editing) x-cloak @endif>
-        <div class="series-time">{{ sprintf('%02d:00', $series->hour) }}</div>
+        <div class="series-time">{{ sprintf('%02d:00', $series->hour) }}@if ($series->end_hour !== null)<span class="series-end">–{{ sprintf('%02d:00', $series->end_hour) }}</span>@endif</div>
         <div class="series-main">
             <div class="series-title">{{ $series->title }}</div>
             <div class="muted small">
@@ -23,18 +23,19 @@
     </div>
 
     <div x-show="edit" @unless ($editing) x-cloak @endunless @keydown.escape="edit = false">
-        <form method="POST" action="{{ route('plan-series.update', $series->id) }}" class="manual-form series-edit">
+        <form method="POST" action="{{ route('plan-series.update', $series->id) }}" class="manual-form series-edit" x-data="{ start: {{ $series->hour }} }">
             @csrf
             @method('PUT')
             <input type="hidden" name="series_id" value="{{ $series->id }}">
             <label class="wide">Task <input type="text" name="title" maxlength="120" required value="{{ $editing ? old('title') : $series->title }}"></label>
-            <label>Hour
-                <select name="hour">
+            <label>Start
+                <select name="hour" x-model.number="start">
                     @for ($h = 0; $h < 24; $h++)
                         <option value="{{ $h }}" @selected($series->hour === $h)>{{ sprintf('%02d:00', $h) }}</option>
                     @endfor
                 </select>
             </label>
+            @include('partials.end-hour-select', ['selected' => $series->end_hour, 'startModel' => 'start'])
             <label>Category
                 <select name="category_id">
                     <option value="">Uncategorized</option>
