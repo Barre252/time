@@ -21,6 +21,9 @@
     <a class="btn icon" href="{{ route('day', ['date' => $next]) }}" aria-label="Next day">›</a>
 </nav>
 
+{{-- The day's plan comes first: see and update what you planned. --}}
+@include('partials.day-plan')
+
 {{-- Timer --}}
 <section class="card timer" aria-label="Timer">
     @if ($running)

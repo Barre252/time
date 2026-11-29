@@ -483,3 +483,15 @@ html.is-offline form button[type=submit], html.is-offline .add-slot { opacity: .
 .task-time { color: var(--muted); margin-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; display: inline-block; }
 .ptask-edit select[name=category_id] { grid-column: 1 / -1; }
 @media (min-width: 600px) { .ptask-edit select[name=category_id] { grid-column: auto; } }
+
+/* Home: the day's plan */
+.day-plan .plan-head h1 { font-size: 1.25rem; }
+.day-plan-next { margin: 10px 0 0; }
+.day-plan-next b { color: var(--text); font-weight: 600; }
+.day-plan-list { margin-top: 12px; }
+.ptask.is-now { box-shadow: 0 0 0 1px rgba(255, 93, 93, .55); background: linear-gradient(90deg, rgba(255, 93, 93, .08), var(--surface-2) 60%); }
+.ptask-meta .now-badge { display: inline-block; margin-right: 4px; vertical-align: 1px; }
+.day-plan .ptask-row { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+@media (min-width: 600px) { .day-plan .ptask-row { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; } }
+.task-when { display: inline-block; margin-right: 8px; color: var(--muted); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ptask.is-now .task-when { color: #ff8a8a; }

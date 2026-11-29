@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DayTimeline;
+use App\Services\Recurrence;
 use App\Support\DateParam;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -17,6 +18,15 @@ class DayController extends Controller
         $date = DateParam::parse($request->query('date')) ?? $now->startOfDay();
 
         $timeline = DayTimeline::forUser($user, $date, $now);
+        // The day's plan, shown at the top of the home page.
+        Recurrence::materialize($user, $date, $date);
+        $tasks = $user->planTasks()
+            ->with('category', 'series')
+            ->where('date', $date->format('Y-m-d'))
+            ->orderBy('hour')
+            ->orderBy('id')
+            ->get();
+
         $running = $user->entries()->running()->with('category')->latest('started_at')->first();
 
         return view('day', [
@@ -28,6 +38,8 @@ class DayController extends Controller
             'timeline' => $timeline,
             'running' => $running,
             'categories' => $user->categories()->get(),
+            'tasks' => $tasks,
+            'counts' => PlanController::counts($tasks),
         ]);
     }
 }
