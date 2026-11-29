@@ -1,8 +1,9 @@
-{{-- One planned task: status picker, title, edit and delete. Needs $task, $categories, $return ('plan' or 'calendar'). --}}
+{{-- One planned task: status picker, title, edit and delete. Needs $task, $categories, $return ('plan', 'calendar' or 'day'). --}}
 @php($color = $task->category->color ?? null)
-<li class="ptask s-{{ $task->status->value }}" id="task-{{ $task->id }}" x-data="{ edit: false, start: {{ $task->hour }} }">
+@php($isNow = isset($nowHour) && $nowHour !== null && in_array($nowHour, $task->coveredHours(), true))
+<li class="ptask s-{{ $task->status->value }}{{ $isNow ? ' is-now' : '' }}" id="task-{{ $task->id }}" x-data="{ edit: false, start: {{ $task->hour }} }">
     <div class="ptask-row" x-show="!edit">
-        <div class="ptask-title">{{ $task->title }}@if ($task->end_hour !== null && $return !== 'calendar') <span class="task-time small">{{ $task->timeLabel() }}</span>@endif
+        <div class="ptask-title">@if ($return !== 'plan')<span class="task-when">{{ $task->timeLabel() }}</span>@endif{{ $task->title }}@if ($task->end_hour !== null && $return === 'plan') <span class="task-time small">{{ $task->timeLabel() }}</span>@endif
             @if ($task->series_id && $task->series)
             <a href="{{ route('plan-series.index') }}#series-{{ $task->series_id }}" class="repeat-tag small" title="Repeats. Tap to edit or stop the series.">↻ {{ $task->series->describe() }}</a>@endif</div>
         <form method="POST" action="{{ route('plan-tasks.status', $task->id) }}" class="ptask-status" x-data>
@@ -17,9 +18,17 @@
             <noscript><button type="submit" class="btn small">Set</button></noscript>
         </form>
         <div class="ptask-meta muted small">
-            @if ($return === 'calendar'){{ $task->timeLabel() }} · @endif
+            @if ($isNow)<span class="now-badge">now</span> @endif
             @if ($color)<span class="dot tiny" style="background: {{ $color }}"></span> {{ $task->category->name }}@else Uncategorized @endif
         </div>
+        @if ($return === 'day')
+            <form method="POST" action="{{ route('timer.start') }}">
+                @csrf
+                <input type="hidden" name="task" value="{{ $task->title }}">
+                <input type="hidden" name="category_id" value="{{ $task->category_id }}">
+                <button type="submit" class="btn icon ghost plain" aria-label="Start timer for {{ $task->title }}" title="Start timer">▶</button>
+            </form>
+        @endif
         <button type="button" class="btn icon ghost plain" @click="edit = true" aria-label="Edit {{ $task->title }}">✎</button>
         <form method="POST" action="{{ route('plan-tasks.destroy', $task->id) }}" x-data @submit="if (!confirm(@js($task->series_id ? 'Remove this task from this day only? It keeps repeating on other days.' : 'Delete this task?'))) $event.preventDefault()">
             @csrf

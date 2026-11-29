@@ -102,12 +102,20 @@ class PlanTaskController extends Controller
         ];
     }
 
+    /** The home (Day) page for a date; today's is plain "/". */
+    private static function dayUrl(string $date): string
+    {
+        return $date === now()->format('Y-m-d') ? rtrim(url('/'), '/').'/' : route('day', ['date' => $date]);
+    }
+
     /** Return to the page the form was on: the calendar, or the planner scrolled to the task's hour. */
     private function back(Request $request, PlanTask $task, ?string $status = null): RedirectResponse
     {
-        $url = $request->input('return') === 'calendar'
-            ? route('calendar', ['date' => $task->date]).'#day'
-            : route('plan', ['date' => $task->date]).'#h'.sprintf('%02d', $task->hour);
+        $url = match ($request->input('return')) {
+            'calendar' => route('calendar', ['date' => $task->date]).'#day',
+            'day' => self::dayUrl($task->date).'#plan',
+            default => route('plan', ['date' => $task->date]).'#h'.sprintf('%02d', $task->hour),
+        };
 
         $redirect = redirect()->to($url);
 
